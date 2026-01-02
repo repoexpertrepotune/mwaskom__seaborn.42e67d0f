@@ -37,7 +37,7 @@ _style_keys = [
 
     "image.cmap",
     "font.family",
-    "font.sans-serif",
+    "pdf.fonttype",
 
     "xtick.bottom",
     "xtick.top",
@@ -81,7 +81,7 @@ _context_keys = [
 
 
 def set_theme(context="notebook", style="darkgrid", palette="deep",
-              font="sans-serif", font_scale=1, color_codes=True, rc=None):
+              font="Arial", font_scale=1, color_codes=True, rc=None):
     """Set multiple theme parameters in one step.
 
     Each set of parameters can be set directly or temporarily, see the
@@ -199,9 +199,7 @@ def axes_style(style=None, rc=None):
 
 
             "text.color": dark_gray,
-            "font.family": ["sans-serif"],
-            "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans",
-                                "Bitstream Vera Sans", "sans-serif"],
+            "font.family": "Arial",
 
 
             "lines.solid_capstyle": "round",
