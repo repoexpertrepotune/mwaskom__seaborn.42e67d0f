@@ -1,14 +1,14 @@
-"""Control plot style and scaling using the matplotlib rcParams interface."""
+"""Functions that alter the matplotlib rc dictionary on the fly."""
+import numpy as np
 import warnings
-import functools
 import matplotlib as mpl
-from cycler import cycler
+
 from . import palettes
 
 
 __all__ = ["set_theme", "set", "reset_defaults", "reset_orig",
            "axes_style", "set_style", "plotting_context", "set_context",
-           "set_palette"]
+           "set_palette", "set_color_palette", "palette_context"]
 
 
 _style_keys = [
@@ -175,6 +175,13 @@ def axes_style(style=None, rc=None):
         style_dict = style
 
     else:
+
+        # Backwards compatibility
+        if style == "nogrid":
+            style = "white"
+            warnings.warn("The 'nogrid' style is now named 'white'. "
+                          "Please update your code", UserWarning)
+
         styles = ["white", "dark", "whitegrid", "darkgrid", "ticks"]
         if style not in styles:
             raise ValueError("style must be one of %s" % ", ".join(styles))
@@ -508,7 +515,7 @@ class _PlottingContext(_RCAesthetics):
     _set = staticmethod(set_context)
 
 
-def set_palette(palette, n_colors=None, desat=None, color_codes=False):
+def set_palette(name, n_colors=6, desat=None):
     """Set the matplotlib color cycle using a seaborn palette.
 
     Parameters
@@ -540,12 +547,20 @@ def set_palette(palette, n_colors=None, desat=None, color_codes=False):
     set_style : set the default parameters for figure style
 
     """
-    colors = palettes.color_palette(palette, n_colors, desat)
-    cyl = cycler('color', colors)
-    mpl.rcParams['axes.prop_cycle'] = cyl
+    colors = palettes.color_palette(name, n_colors, desat)
+    mpl.rcParams["axes.color_cycle"] = list(colors)
     mpl.rcParams["patch.facecolor"] = colors[0]
-    if color_codes:
-        try:
-            palettes.set_color_codes(palette)
-        except (ValueError, TypeError):
-            pass
+
+
+def set_color_palette(palette, n_colors=6, desat=None):
+    """Backwards compatibility for set_palette."""
+    warnings.warn("set_color_palette is deprecated, use set_palette instead.",
+                  UserWarning)
+    return set_palette(palette, n_colors, desat)
+
+
+def palette_context(palette, n_colors=6, desat=None):
+    """Backwards compatibility for color_palette."""
+    warnings.warn("palette_context is deprecated, use color_palette directly.",
+                  UserWarning)
+    return palettes.color_palette(palette, n_colors, desat)
