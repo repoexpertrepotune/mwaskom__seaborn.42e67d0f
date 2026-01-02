@@ -1,6 +1,8 @@
-"""Control plot style and scaling using the matplotlib rcParams interface."""
-import warnings
+"""Functions that alter the matplotlib rc dictionary on the fly."""
+from distutils.version import LooseVersion
 import functools
+
+import numpy as np
 import matplotlib as mpl
 from cycler import cycler
 from . import palettes
@@ -126,10 +128,35 @@ def reset_defaults():
 
 def reset_orig():
     """Restore all RC params to original settings (respects custom rc)."""
-    from . import _orig_rc_params
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore', mpl.cbook.MatplotlibDeprecationWarning)
-        mpl.rcParams.update(_orig_rc_params)
+    mpl.rcParams.update(mpl.rcParamsOrig)
+
+
+class _AxesStyle(dict):
+    """Light wrapper on a dict to set style temporarily."""
+    def __enter__(self):
+        """Open the context."""
+        rc = mpl.rcParams
+        self._orig_style = {k: rc[k] for k in _style_keys}
+        set_style(self)
+        return self
+
+    def __exit__(self, *args):
+        """Close the context."""
+        set_style(self._orig_style)
+
+
+class _PlottingContext(dict):
+    """Light wrapper on a dict to set context temporarily."""
+    def __enter__(self):
+        """Open the context."""
+        rc = mpl.rcParams
+        self._orig_context = {k: rc[k] for k in _context_keys}
+        set_context(self)
+        return self
+
+    def __exit__(self, *args):
+        """Close the context."""
+        set_context(self._orig_context)
 
 
 def axes_style(style=None, rc=None):
@@ -477,35 +504,6 @@ def set_context(context=None, font_scale=1, rc=None):
     """
     context_object = plotting_context(context, font_scale, rc)
     mpl.rcParams.update(context_object)
-
-
-class _RCAesthetics(dict):
-    def __enter__(self):
-        rc = mpl.rcParams
-        self._orig = {k: rc[k] for k in self._keys}
-        self._set(self)
-
-    def __exit__(self, exc_type, exc_value, exc_tb):
-        self._set(self._orig)
-
-    def __call__(self, func):
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            with self:
-                return func(*args, **kwargs)
-        return wrapper
-
-
-class _AxesStyle(_RCAesthetics):
-    """Light wrapper on a dict to set style temporarily."""
-    _keys = _style_keys
-    _set = staticmethod(set_style)
-
-
-class _PlottingContext(_RCAesthetics):
-    """Light wrapper on a dict to set context temporarily."""
-    _keys = _context_keys
-    _set = staticmethod(set_context)
 
 
 def set_palette(palette, n_colors=None, desat=None, color_codes=False):
