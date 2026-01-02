@@ -525,14 +525,16 @@ def relative_luminance(color):
 
 
 def to_utf8(obj):
-    """Return a string representing a Python object.
+    """Return a Unicode string representing a Python object.
 
-    Strings (i.e. type ``str``) are returned unchanged.
+    Unicode strings (i.e. type ``unicode`` in Python 2.7 and type ``str`` in
+    Python 3.x) are returned unchanged.
 
-    Byte strings (i.e. type ``bytes``) are returned as UTF-8-decoded strings.
+    Byte strings (i.e. type ``str`` in Python 2.7 and type ``bytes`` in
+    Python 3.x) are returned as UTF-8-encoded strings.
 
     For other objects, the method ``__str__()`` is called, and the result is
-    returned as a string.
+    returned as a UTF-8-encoded string.
 
     Parameters
     ----------
@@ -541,16 +543,35 @@ def to_utf8(obj):
 
     Returns
     -------
-    s : str
-        UTF-8-decoded string representation of ``obj``
-
+    s : unicode (Python 2.7) / str (Python 3.x)
+        UTF-8-encoded string representation of ``obj``
     """
     if isinstance(obj, str):
-        return obj
+        try:
+            # If obj is a string, try to return it as a Unicode-encoded
+            # string:
+            return obj.decode("utf-8")
+        except AttributeError:
+            # Python 3.x strings are already Unicode, and do not have a
+            # decode() method, so the unchanged string is returned
+            return obj
+
     try:
-        return obj.decode(encoding="utf-8")
-    except AttributeError:  # obj is not bytes-like
-        return str(obj)
+        if isinstance(obj, unicode):
+            # do not attemt a conversion if string is already a Unicode
+            # string:
+            return obj
+        else:
+            # call __str__() for non-string object, and return the
+            # result to Unicode:
+            return obj.__str__().decode("utf-8")
+    except NameError:
+        # NameError is raised in Python 3.x as type 'unicode' is not
+        # defined.
+        if isinstance(obj, bytes):
+            return obj.decode("utf-8")
+        else:
+            return obj.__str__()
 
 
 def _normalize_kwargs(kws, artist):
