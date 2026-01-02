@@ -207,13 +207,11 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
         Specific axes object to despine. Ignored if fig is provided.
     top, right, left, bottom : boolean, optional
         If True, remove that spine.
-    offset : int or dict, optional
+    offset : int or None  (default), optional
         Absolute distance, in points, spines should be moved away
-        from the axes (negative values move spines inward). A single value
-        applies to all spines; a dict can be used to set offset values per
-        side.
+        from the axes (negative values move spines inward).
     trim : bool, optional
-        If True, limit spines to the smallest and largest major tick
+        If true, limit spines to the smallest and largest major tick
         on each non-despined axis.
 
     Returns
@@ -235,11 +233,7 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
             is_visible = not locals()[side]
             ax_i.spines[side].set_visible(is_visible)
             if offset is not None and is_visible:
-                try:
-                    val = offset.get(side, 0)
-                except AttributeError:
-                    val = offset
-                ax_i.spines[side].set_position(('outward', val))
+                ax_i.spines[side].set_position(('outward', offset))
 
         # Potentially move the ticks
         if left and not right:
