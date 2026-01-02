@@ -2,7 +2,6 @@
 import os
 import re
 import inspect
-import warnings
 import colorsys
 from urllib.request import urlopen, urlretrieve
 
@@ -198,7 +197,7 @@ def get_color_cycle():
 
 
 def despine(fig=None, ax=None, top=True, right=True, left=False,
-            bottom=False, offset=None, trim=False):
+            bottom=False, trim=False):
     """Remove the top and right spines from plot(s).
 
     fig : matplotlib figure, optional
@@ -207,11 +206,6 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
         Specific axes object to despine. Ignored if fig is provided.
     top, right, left, bottom : boolean, optional
         If True, remove that spine.
-    offset : int or dict, optional
-        Absolute distance, in points, spines should be moved away
-        from the axes (negative values move spines inward). A single value
-        applies to all spines; a dict can be used to set offset values per
-        side.
     trim : bool, optional
         If True, limit spines to the smallest and largest major tick
         on each non-despined axis.
@@ -232,14 +226,7 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
     for ax_i in axes:
         for side in ["top", "right", "left", "bottom"]:
             # Toggle the spine objects
-            is_visible = not locals()[side]
-            ax_i.spines[side].set_visible(is_visible)
-            if offset is not None and is_visible:
-                try:
-                    val = offset.get(side, 0)
-                except AttributeError:
-                    val = offset
-                ax_i.spines[side].set_position(('outward', val))
+            ax_i.spines[side].set_visible(not locals()[side])
 
         # Potentially move the ticks
         if left and not right:
