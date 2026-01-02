@@ -275,28 +275,22 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
         if trim:
             # clip off the parts of the spines that extend past major ticks
             xticks = np.asarray(ax_i.get_xticks())
-            if xticks.size:
-                firsttick = np.compress(xticks >= min(ax_i.get_xlim()),
-                                        xticks)[0]
-                lasttick = np.compress(xticks <= max(ax_i.get_xlim()),
-                                       xticks)[-1]
-                ax_i.spines['bottom'].set_bounds(firsttick, lasttick)
-                ax_i.spines['top'].set_bounds(firsttick, lasttick)
-                newticks = xticks.compress(xticks <= lasttick)
-                newticks = newticks.compress(newticks >= firsttick)
-                ax_i.set_xticks(newticks)
+            firsttick = np.compress(xticks >= ax_i.get_xlim()[0], xticks)[0]
+            lasttick = np.compress(xticks <= ax_i.get_xlim()[-1], xticks)[-1]
+            ax_i.spines['bottom'].set_bounds(firsttick, lasttick)
+            ax_i.spines['top'].set_bounds(firsttick, lasttick)
+            newticks = xticks.compress(xticks <= lasttick)
+            newticks = newticks.compress(newticks >= firsttick)
+            ax_i.set_xticks(newticks)
 
             yticks = np.asarray(ax_i.get_yticks())
-            if yticks.size:
-                firsttick = np.compress(yticks >= min(ax_i.get_ylim()),
-                                        yticks)[0]
-                lasttick = np.compress(yticks <= max(ax_i.get_ylim()),
-                                       yticks)[-1]
-                ax_i.spines['left'].set_bounds(firsttick, lasttick)
-                ax_i.spines['right'].set_bounds(firsttick, lasttick)
-                newticks = yticks.compress(yticks <= lasttick)
-                newticks = newticks.compress(newticks >= firsttick)
-                ax_i.set_yticks(newticks)
+            firsttick = np.compress(yticks >= ax_i.get_ylim()[0], yticks)[0]
+            lasttick = np.compress(yticks <= ax_i.get_ylim()[-1], yticks)[-1]
+            ax_i.spines['left'].set_bounds(firsttick, lasttick)
+            ax_i.spines['right'].set_bounds(firsttick, lasttick)
+            newticks = yticks.compress(yticks <= lasttick)
+            newticks = newticks.compress(newticks >= firsttick)
+            ax_i.set_yticks(newticks)
 
 
 def _kde_support(data, bw, gridsize, cut, clip):
